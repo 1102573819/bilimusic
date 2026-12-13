@@ -10,11 +10,17 @@
 
 1. 把压缩包完整解压到准备长期保留的文件夹，双击 **BiliMusic.exe**。请保留同目录的 `BiliMusic.exe.config`、`DesktopUI.dll` 和 `lib` 文件夹。
 2. 初次启动时，选 **创建或更新** 就能从桌面打开程序。选 **暂不创建** 会保留现有桌面布局，之后不再询问。
-3. 移动整个文件夹或换用新版后，从新目录启动程序，点 **设置 → 创建或修复桌面快捷方式**。请勿单独把 EXE 拖到桌面。
+3. v0.1.3 起，选过创建的用户在启动时会自动补建缺失的快捷方式，或修复目标程序已不存在的快捷方式。可在 **设置** 里关闭自动修复。旧版本仍可启动时，点 **设置 → 创建或修复桌面快捷方式** 切换到当前版本。请勿单独移动 EXE。
 
 **旧版启动报错 `0x80131515`** 时，请下载 v0.1.2 或更新版本，解压到新文件夹后运行一次，更新桌面快捷方式。现有歌单和视频匹配会保留。
 
 适用于 Windows 11 x64，需要 .NET Framework 4.x 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。GitHub 自动生成的 **Source code** 压缩包需要自行编译。
+
+### 核对 v0.1.3 便携版
+
+下载后可在压缩包所在目录打开 PowerShell，运行 `Get-FileHash .\BiliMusic-v0.1.3-windows-x64.zip -Algorithm SHA256`，与 [v0.1.3 发布页](https://github.com/1102573819/bilimusic/releases/tag/v0.1.3) 的 SHA-256 核对。若结果不同，请勿运行。
+
+运行包中的 `BiliMusic.exe` 和 `DesktopUI.dll` 使用「比利音乐」自签名证书。Windows 默认不信任该证书，可能提示未知发布者。请勿为了消除提示而将证书添加到系统受信任根证书库。自行编译的文件不含此签名。
 
 ## 使用前请了解
 

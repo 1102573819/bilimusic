@@ -200,22 +200,24 @@ function fields(keys){
   };r.append(node('span','fill',l),b);$('hotfields').append(r);
  });
 }
+let shortcutWarning='';
 function shortcutBusy(busy){
- for(const id of ['makeShortcut','noShortcut','repairShortcut'])$(id).disabled=busy||testing;
+ for(const id of ['makeShortcut','noShortcut','repairShortcut','autoShortcut'])$(id).disabled=busy||testing;
 }
-function shortcut(create){
+function shortcut(value){
  if(testing||$('makeShortcut').disabled)return;
  shortcutBusy(true);
- send('shortcut',{value:+create});
+ send('shortcut',{value});
 }
-on('makeShortcut',()=>shortcut(true));
-on('repairShortcut',()=>shortcut(true));
-on('noShortcut',()=>shortcut(false));
-$('shortcutBox').oncancel=e=>{e.preventDefault();shortcut(false);};
+on('makeShortcut',()=>shortcut(1));
+on('repairShortcut',()=>shortcut(2));
+on('noShortcut',()=>shortcut(0));
+$('autoShortcut').onchange=()=>shortcut(+$('autoShortcut').checked);
+$('shortcutBox').oncancel=e=>{e.preventDefault();shortcut(0);};
 on('settings',()=>{
  fields(db.keys||defaults);$('hotmsg').textContent='';
- $('shortcutStatus').className='sub';
- $('shortcutStatus').textContent='快捷方式将指向当前解压目录。';
+ $('shortcutStatus').className=shortcutWarning?'warn':'sub';
+ $('shortcutStatus').textContent=shortcutWarning||'手动修复会将快捷方式指向当前目录。关闭自动修复会保留已有图标。';
  $('prefs').showModal();
 });
 on('defaults',()=>fields(defaults));on('apply',()=>{dirty=true;send('hotkeys',{keys:[...$('hotfields').querySelectorAll('input')].map(b=>b.dataset.key)});});
@@ -228,14 +230,19 @@ chrome.webview.addEventListener('message',e=>{
   if(m.data){try{const o=JSON.parse(m.data);if(!Array.isArray(o.songs)||!o.matches)throw Error();Object.assign(db,o);}catch{say('歌单文件损坏，请先检查本地备份。',true);return;}}
   render();say('只连播你已确认的视频。未匹配的歌曲将跳过。');send('pin',{value:+db.pin});
   send('hotkeys',{keys:testing?Array(6).fill(''):db.keys||defaults});
+  $('autoShortcut').checked=!!m.autoShortcut;
+  shortcutWarning=m.shortcutWarning||'';
+  if(shortcutWarning)say(shortcutWarning,true);
   if(testing){shortcutBusy(false);send('test',{text:'loaded'});runTest();}
   else if(m.askShortcut)$('shortcutBox').showModal();
   else account(true);
   break;
  case 'shortcut':
   shortcutBusy(false);
+  $('autoShortcut').checked=!!m.autoShortcut;
+  shortcutWarning=m.ok?'':m.text;
   if($('shortcutBox').open){
-   if(!m.ok){$('shortcutError').textContent=m.text;break;}
+   if(!m.ok&&!m.allowDismiss){$('shortcutError').textContent=m.text;break;}
    $('shortcutBox').close();
    if(m.text)say(m.text);
    account(true);
@@ -247,7 +254,7 @@ chrome.webview.addEventListener('message',e=>{
  case 'auth':
   checking=false;signed=m.signed;authText=m.text;
   $('route').textContent=(native?'客户端':'网页版')+' · '+(signed?'已登录':'待登录');
-  if(signed){$('authBox').close();say('已检测到登录。只连播已确认的视频。');}
+  if(signed){$('authBox').close();say(shortcutWarning||'已检测到登录。只连播已确认的视频。',!!shortcutWarning);}
   else{if($('match').open)$('match').close();if(mode!=='idle')stop(m.text);showAuth();}
   break;
  case 'halt': if($('match').open)$('match').close();stop(m.text);break;

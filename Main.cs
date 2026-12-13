@@ -12,6 +12,11 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
+[assembly: AssemblyTitle("比利音乐")]
+[assembly: AssemblyProduct("比利音乐")]
+[assembly: AssemblyVersion("0.1.3.0")]
+[assembly: AssemblyFileVersion("0.1.3.0")]
+
 static class Start {
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     public static string Dir=AppDomain.CurrentDomain.BaseDirectory;
@@ -55,6 +60,8 @@ partial class Desk:Form {
     CoreWebView2Environment environment;
     Form profile;
     Portable portable;
+    bool autoShortcut;
+    string shortcutWarning="";
     readonly string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BiliMusicDesk");
     string file,mode="idle",bv="",script;
     bool busy,ready,closing,testing;
@@ -66,6 +73,8 @@ partial class Desk:Form {
     public Desk(bool test){
         testing=test;if(!test)desktop=new Desktop();
         if(test){folder=Path.Combine(folder,"fixture");var timeout=new Timer{Interval=36000};timeout.Tick+=(o,e)=>Close();timeout.Start();}
+        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        browser.Icon=Icon;
         Text="比利音乐  ·  B 站音乐";StartPosition=FormStartPosition.Manual;
         var area=Screen.PrimaryScreen.WorkingArea;
         double scale;using(var g=CreateGraphics())scale=g.DpiX/96.0;
@@ -79,7 +88,13 @@ partial class Desk:Form {
     }
     async Task Init(){
         Directory.CreateDirectory(folder);file=Path.Combine(folder,"library.json");
-        if(!testing)portable=new Portable(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),Application.ExecutablePath,folder);
+        if(!testing){
+            portable=new Portable(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),Application.ExecutablePath,folder);
+            try{
+                autoShortcut=portable.AutoRepairEnabled;
+                portable.RepairOnStartup();
+            }catch(Exception ex){shortcutWarning="快捷方式自动修复失败。"+ex.Message;}
+        }
         CoreWebView2Environment.SetLoaderDllFolderPath(Path.Combine(Start.Dir,"lib"));
         var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(folder,"WebView"));
         environment=env;
@@ -121,7 +136,10 @@ partial class Desk:Form {
         script="(()=>{"+Resource("rules")+"\n"+Resource("player")+"\n})()";
         poll.Tick+=async (o,e)=>await Poll();
         poll.Start();
-        panel.NavigateToString(Resource("panel").Replace("/*RULES*/",Resource("rules")).Replace("/*APP*/",Resource("app")+(testing?Resource("fixtureJS"):"")));
+        string logo;
+        using(var image=Assembly.GetExecutingAssembly().GetManifestResourceStream("logo"))
+        using(var bytes=new MemoryStream()){image.CopyTo(bytes);logo=Convert.ToBase64String(bytes.ToArray());}
+        panel.NavigateToString(Resource("panel").Replace("/*LOGO*/",logo).Replace("/*RULES*/",Resource("rules")).Replace("/*APP*/",Resource("app")+(testing?Resource("fixtureJS"):"")));
     }
     string VideoId(string url){
         if(testing)return bv;
@@ -167,19 +185,24 @@ partial class Desk:Form {
         switch(m.cmd){
         case "load":
             Send(new{type="load",data=File.Exists(file)?File.ReadAllText(file):"",testing,native,
-                askShortcut=!testing&&portable.FirstRun});break;
+                askShortcut=!testing&&portable.FirstRun,autoShortcut,shortcutWarning});break;
         case "shortcut":
             if(testing)return;
-            bool create=m.value==1;
+            if(m.value!=0 && m.value!=1 && m.value!=2)return;
             string result="";
             try{
-                if(create)result="桌面快捷方式「"+portable.CreateOrRepair()+"」已指向当前程序。";
+                if(m.value!=0)result="桌面快捷方式「"+portable.CreateOrRepair()+"」已指向当前程序。";
+                if(m.value!=2){
+                    portable.Remember(m.value==1);
+                    autoShortcut=m.value==1;
+                    result+=autoShortcut?"已开启自动修复。":"自动修复已关闭，现有快捷方式不会删除。";
+                }
+                shortcutWarning="";
             }catch(Exception ex){
-                Send(new{type="shortcut",ok=false,text="未能创建快捷方式。"+ex.Message});break;
+                shortcutWarning=result+"未能完成快捷方式设置。"+ex.Message;
+                Send(new{type="shortcut",ok=false,allowDismiss=m.value==0,autoShortcut,text=shortcutWarning});break;
             }
-            try{portable.Remember(create);}
-            catch(Exception){result+="无法保存本次选择，下次启动可能再次询问。";}
-            Send(new{type="shortcut",ok=true,text=result});break;
+            Send(new{type="shortcut",ok=true,autoShortcut,text=result});break;
         case "save":
             if(testing)break;
             json.DeserializeObject(m.text);

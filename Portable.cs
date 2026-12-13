@@ -32,6 +32,7 @@ internal sealed class Portable
     }
 
     internal bool FirstRun { get { return !File.Exists(marker); } }
+    internal bool AutoRepairEnabled { get { return !FirstRun && File.ReadAllText(marker).Trim() == "created"; } }
 
     internal void Remember(bool enabled)
     {
@@ -50,23 +51,37 @@ internal sealed class Portable
         return String.Equals(a, b, StringComparison.OrdinalIgnoreCase);
     }
 
-    private bool CanUpdate(object shell, string path)
+    private enum LinkState { Missing, Unrelated, Current, Broken, OtherCopy }
+
+    private LinkState Inspect(object shell, string path)
     {
-        if (Directory.Exists(path)) return false;
-        if (!File.Exists(path)) return true;
-        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) return false;
-        dynamic old = ((dynamic)shell).CreateShortcut(path);
+        if (Directory.Exists(path)) return LinkState.Unrelated;
+        if (!File.Exists(path)) return LinkState.Missing;
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) return LinkState.Unrelated;
+        dynamic old = null;
         try
         {
+            old = ((dynamic)shell).CreateShortcut(path);
             string target = old.TargetPath;
-            return String.IsNullOrEmpty((string)old.Arguments) &&
-                (Matches(target, executable) ||
-                 (Matches(Path.GetFileName(target), "BiliMusic.exe") && old.Description == Description));
+            if (!String.IsNullOrEmpty((string)old.Arguments) || String.IsNullOrEmpty(target))
+                return LinkState.Unrelated;
+            if (Matches(target, executable))
+                return Matches((string)old.WorkingDirectory, Path.GetDirectoryName(executable))
+                    ? LinkState.Current : LinkState.Broken;
+            if (!Matches(Path.GetFileName(target), "BiliMusic.exe") || old.Description != Description)
+                return LinkState.Unrelated;
+            return File.Exists(target) ? LinkState.OtherCopy : LinkState.Broken;
         }
-        finally { Marshal.FinalReleaseComObject((object)old); }
+        catch (COMException) { return LinkState.Unrelated; }
+        finally { if ((object)old != null) Marshal.FinalReleaseComObject((object)old); }
     }
 
-    internal string CreateOrRepair()
+    internal void RepairOnStartup()
+    {
+        if (AutoRepairEnabled) CreateOrRepair(true);
+    }
+
+    internal string CreateOrRepair(bool automatic = false)
     {
         if (!Directory.Exists(desktop))
             throw new DirectoryNotFoundException("找不到当前用户的桌面目录。");
@@ -76,13 +91,17 @@ internal sealed class Portable
         var shell = NewShell();
         try
         {
-            string path = Path.Combine(desktop, LinkName);
-            if (!CanUpdate(shell, path))
-            {
-                path = Path.Combine(desktop, AlternateName);
-                if (!CanUpdate(shell, path))
-                    throw new IOException("桌面同名快捷方式已被占用，请重命名后重试。");
-            }
+            var paths = new[] { Path.Combine(desktop, LinkName), Path.Combine(desktop, AlternateName) };
+            var states = paths.Select(p => Inspect(shell, p)).ToArray();
+            // Prefer repairing an existing link over creating a duplicate, even if the main name is free again.
+            int index = Array.IndexOf(states, LinkState.Current);
+            if (index < 0) index = Array.IndexOf(states, LinkState.OtherCopy);
+            if (index < 0) index = Array.IndexOf(states, LinkState.Broken);
+            if (index < 0) index = Array.IndexOf(states, LinkState.Missing);
+            if (index < 0) throw new IOException("桌面同名快捷方式已被占用，请重命名后重试。");
+            string path = paths[index];
+            if (automatic && (states[index] == LinkState.Current || states[index] == LinkState.OtherCopy))
+                return Path.GetFileNameWithoutExtension(path);
 
             // Write a fresh link so stale arguments and run-as settings cannot be inherited.
             string temp = Path.Combine(desktop, ".bilimusic-" + Guid.NewGuid().ToString("N") + ".lnk");
@@ -105,9 +124,9 @@ internal sealed class Portable
                         throw new IOException("快捷方式路径校验失败，请检查解压目录。");
                 }
                 finally { Marshal.FinalReleaseComObject((object)check); }
-                if (!File.Exists(path)) File.Move(temp, path);
-                else if (CanUpdate(shell, path)) File.Replace(temp, path, null);
-                else throw new IOException("桌面文件已变化，请重试。");
+                if (Inspect(shell, path) != states[index]) throw new IOException("桌面文件已变化，请重试。");
+                if (states[index] == LinkState.Missing) File.Move(temp, path);
+                else File.Replace(temp, path, null);
                 return Path.GetFileNameWithoutExtension(path);
             }
             finally { if (File.Exists(temp)) File.Delete(temp); }
