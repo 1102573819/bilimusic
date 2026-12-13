@@ -17,7 +17,7 @@ dialog{width:95%;max-height:94%;padding:18px;border:0;border-radius:15px;color:i
 @media(max-width:395px){main{padding:10px;gap:9px}button{padding:7px 8px;font-size:13px}#deck{padding:12px}#volume{max-width:65px}}
 </style>
 <main>
-<header><span class="brand">♫</span><b class="fill">比利音乐</b><button id="show">B 站窗口</button><button id="settings">快捷键</button><label class="sub"><input id="pin" type="checkbox">置顶</label></header>
+<header><span class="brand">♫</span><b class="fill">比利音乐</b><button id="show">B 站窗口</button><button id="settings">设置</button><label class="sub"><input id="pin" type="checkbox">置顶</label></header>
 <div class="row" style="gap:5px"><span class="sub fill" id="route">正在检测客户端…</span><button id="login">登录</button><button id="check">重新检测</button></div>
 <section id="deck"><div id="state" class="sub">尚未播放</div><strong id="now">从一份歌单开始</strong>
 <div class="row time"><span id="elapsed">00:00</span><input id="seek" class="fill" aria-label="进度" type="range" min="0" max="1000" value="0" disabled><span id="duration">00:00</span></div>
@@ -36,5 +36,14 @@ dialog{width:95%;max-height:94%;padding:18px;border:0;border-radius:15px;color:i
 <div id="info"></div><div id="choices"></div>
 <div class="wrap"><button class="primary" id="confirm" disabled>确认官方完整版并保存</button><button id="skip">下一首待选</button></div></dialog>
 <dialog id="authBox"><header><b class="fill" id="authTitle">请先登录</b><button data-close>稍后</button></header><p id="authInfo"></p><p class="sub">请自行在 B 站完成登录。比利音乐不读取密码或登录凭据。登录后仍跳过所有含“试看”提示的内容。</p><div class="wrap"><button id="goLogin" class="primary">前往登录</button><button id="checkNow">重新检测</button></div></dialog>
-<dialog id="prefs"><header><b class="fill">全局快捷键</b><button data-close>关闭</button></header><small>点输入框后按新组合键。至少包含 Ctrl、Alt 或 Shift。按退格键清空。当前设置在程序运行时生效。</small><div id="hotfields"></div><p class="warn" id="hotmsg"></p><div class="wrap"><button id="apply" class="primary">保存设置</button><button id="defaults">恢复推荐键位</button></div></dialog>
+<dialog id="shortcutBox" aria-labelledby="shortcutTitle">
+<header><span class="brand">♫</span><b id="shortcutTitle">创建桌面快捷方式？</b></header>
+<p>下次可以直接从桌面打开比利音乐。已有的比利音乐快捷方式会更新到当前版本。</p>
+<p class="sub">请保留整个解压文件夹。以后也可以在「设置」中创建或修复快捷方式。</p>
+<div id="shortcutError" class="warn" role="alert"></div>
+<div class="wrap"><button id="noShortcut">暂不创建</button><button class="primary" id="makeShortcut">创建或更新</button></div></dialog>
+<dialog id="prefs"><header><b class="fill">设置</b><button data-close>关闭</button></header>
+<button id="repairShortcut">创建或修复桌面快捷方式</button>
+<p id="shortcutStatus" class="sub" role="status"></p>
+<header><b>全局快捷键</b></header><small>点输入框后按新组合键。至少包含 Ctrl、Alt 或 Shift。按退格键清空。当前设置在程序运行时生效。</small><div id="hotfields"></div><p class="warn" id="hotmsg"></p><div class="wrap"><button id="apply" class="primary">保存设置</button><button id="defaults">恢复推荐键位</button></div></dialog>
 <script>/*RULES*/</script><script>/*APP*/</script></html>

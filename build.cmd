@@ -23,5 +23,5 @@ if errorlevel 1 exit /b 1
 obj\Restore.exe
 if errorlevel 1 exit /b 1
 :compile
-"%CSC%" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:DesktopUI.dll /out:BiliMusic.exe %* /r:lib\Microsoft.Web.WebView2.Core.dll /r:lib\Microsoft.Web.WebView2.WinForms.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /resource:panel.html,panel /resource:rules.js,rules /resource:panel.js,app /resource:player.js,player Main.cs Routes.cs Desktop.cs DesktopPlayer.cs ClientControl.cs SessionAudio.cs
+"%CSC%" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:DesktopUI.dll /out:BiliMusic.exe %* /r:lib\Microsoft.Web.WebView2.Core.dll /r:lib\Microsoft.Web.WebView2.WinForms.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /resource:panel.html,panel /resource:rules.js,rules /resource:panel.js,app /resource:player.js,player /r:Microsoft.CSharp.dll Main.cs Portable.cs Routes.cs Desktop.cs DesktopPlayer.cs ClientControl.cs SessionAudio.cs
 exit /b %errorlevel%

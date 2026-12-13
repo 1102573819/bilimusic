@@ -17,6 +17,11 @@ static class Start {
     public static string Dir=AppDomain.CurrentDomain.BaseDirectory;
     [STAThread] static void Main(string[] args){
         SetProcessDPIAware();
+        string missing=Portable.CheckFiles(Dir);
+        if(missing!=null){
+            MessageBox.Show(missing,"比利音乐 · 请完整解压",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            return;
+        }
         AppDomain.CurrentDomain.AssemblyResolve+=(o,e)=>{
             var name=new AssemblyName(e.Name).Name;
             return name=="Microsoft.Web.WebView2.Core"||name=="Microsoft.Web.WebView2.WinForms"?
@@ -49,6 +54,7 @@ partial class Desk:Form {
     readonly Timer poll=new Timer{Interval=600};
     CoreWebView2Environment environment;
     Form profile;
+    Portable portable;
     readonly string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BiliMusicDesk");
     string file,mode="idle",bv="",script;
     bool busy,ready,closing,testing;
@@ -73,6 +79,7 @@ partial class Desk:Form {
     }
     async Task Init(){
         Directory.CreateDirectory(folder);file=Path.Combine(folder,"library.json");
+        if(!testing)portable=new Portable(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),Application.ExecutablePath,folder);
         CoreWebView2Environment.SetLoaderDllFolderPath(Path.Combine(Start.Dir,"lib"));
         var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(folder,"WebView"));
         environment=env;
@@ -159,7 +166,20 @@ partial class Desk:Form {
         if(native&&Regex.IsMatch(m.cmd,"^(profile|show|search|preview|play|stop|pause|resume|volume|mute|seek)$")){await Route(m);return;}
         switch(m.cmd){
         case "load":
-            Send(new{type="load",data=File.Exists(file)?File.ReadAllText(file):"",testing,native});break;
+            Send(new{type="load",data=File.Exists(file)?File.ReadAllText(file):"",testing,native,
+                askShortcut=!testing&&portable.FirstRun});break;
+        case "shortcut":
+            if(testing)return;
+            bool create=m.value==1;
+            string result="";
+            try{
+                if(create)result="桌面快捷方式「"+portable.CreateOrRepair()+"」已指向当前程序。";
+            }catch(Exception ex){
+                Send(new{type="shortcut",ok=false,text="未能创建快捷方式。"+ex.Message});break;
+            }
+            try{portable.Remember(create);}
+            catch(Exception){result+="无法保存本次选择，下次启动可能再次询问。";}
+            Send(new{type="shortcut",ok=true,text=result});break;
         case "save":
             if(testing)break;
             json.DeserializeObject(m.text);

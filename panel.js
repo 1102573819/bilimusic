@@ -154,7 +154,7 @@ function page(d){
  if(d.ended)advance('');
 }
 function action(i){
- if($('match').open||$('prefs').open||$('importBox').open)return;
+ if($('match').open||$('prefs').open||$('importBox').open||$('shortcutBox').open)return;
  if(i<2){const dir=i?1:-1;begin((current>=0?current:selected)+dir,dir);}
  else if(i===2){if(mode!=='play')begin(selected,1);else{userPaused=latest&&!latest.paused;send(userPaused?'pause':'resume');}}
  else if(i===5){db.muted=!db.muted;if(native)send('mute',{value:+db.muted});else syncAudio();save();$('mute').textContent=db.muted?'有声':'静音';}
@@ -200,7 +200,24 @@ function fields(keys){
   };r.append(node('span','fill',l),b);$('hotfields').append(r);
  });
 }
-on('settings',()=>{fields(db.keys||defaults);$('hotmsg').textContent='';$('prefs').showModal();});
+function shortcutBusy(busy){
+ for(const id of ['makeShortcut','noShortcut','repairShortcut'])$(id).disabled=busy||testing;
+}
+function shortcut(create){
+ if(testing||$('makeShortcut').disabled)return;
+ shortcutBusy(true);
+ send('shortcut',{value:+create});
+}
+on('makeShortcut',()=>shortcut(true));
+on('repairShortcut',()=>shortcut(true));
+on('noShortcut',()=>shortcut(false));
+$('shortcutBox').oncancel=e=>{e.preventDefault();shortcut(false);};
+on('settings',()=>{
+ fields(db.keys||defaults);$('hotmsg').textContent='';
+ $('shortcutStatus').className='sub';
+ $('shortcutStatus').textContent='快捷方式将指向当前解压目录。';
+ $('prefs').showModal();
+});
 on('defaults',()=>fields(defaults));on('apply',()=>{dirty=true;send('hotkeys',{keys:[...$('hotfields').querySelectorAll('input')].map(b=>b.dataset.key)});});
 chrome.webview.addEventListener('message',e=>{
  const m=e.data;
@@ -211,7 +228,22 @@ chrome.webview.addEventListener('message',e=>{
   if(m.data){try{const o=JSON.parse(m.data);if(!Array.isArray(o.songs)||!o.matches)throw Error();Object.assign(db,o);}catch{say('歌单文件损坏，请先检查本地备份。',true);return;}}
   render();say('只连播你已确认的视频。未匹配的歌曲将跳过。');send('pin',{value:+db.pin});
   send('hotkeys',{keys:testing?Array(6).fill(''):db.keys||defaults});
-  if(testing){send('test',{text:'loaded'});runTest();}else account(true);break;
+  if(testing){shortcutBusy(false);send('test',{text:'loaded'});runTest();}
+  else if(m.askShortcut)$('shortcutBox').showModal();
+  else account(true);
+  break;
+ case 'shortcut':
+  shortcutBusy(false);
+  if($('shortcutBox').open){
+   if(!m.ok){$('shortcutError').textContent=m.text;break;}
+   $('shortcutBox').close();
+   if(m.text)say(m.text);
+   account(true);
+  }else{
+   $('shortcutStatus').className=m.ok?'sub':'warn';
+   $('shortcutStatus').textContent=m.text;
+  }
+  break;
  case 'auth':
   checking=false;signed=m.signed;authText=m.text;
   $('route').textContent=(native?'客户端':'网页版')+' · '+(signed?'已登录':'待登录');

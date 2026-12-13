@@ -6,7 +6,11 @@
 
 ## 下载 Windows 版
 
-在 [最新发布页](https://github.com/1102573819/bilimusic/releases/latest) 的 **Assets** 中下载文件名以 `windows-x64.zip` 结尾的运行包。将整个压缩包解压到同一目录，双击 **BiliMusic.exe**，保留旁边的 `DesktopUI.dll` 和 `lib` 文件夹。
+在 [最新发布页](https://github.com/1102573819/bilimusic/releases/latest) 的 **Assets** 中下载文件名以 `windows-x64.zip` 结尾的便携版。无需安装。
+
+1. 把压缩包完整解压到准备长期保留的文件夹，双击 **BiliMusic.exe**。请保留旁边的 `DesktopUI.dll` 和 `lib` 文件夹。
+2. 初次启动时，选 **创建或更新** 就能从桌面打开程序。选 **暂不创建** 会保留现有桌面布局，之后不再询问。
+3. 移动整个文件夹或换用新版后，从新目录启动程序，点 **设置 → 创建或修复桌面快捷方式**。请勿单独把 EXE 拖到桌面。
 
 适用于 Windows 11 x64，需要 .NET Framework 4.x 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。GitHub 自动生成的 **Source code** 压缩包需要自行编译。
 
@@ -54,4 +58,4 @@
 ## 本地测试
 
 - `node rules.test.cjs` 检查歌单解析、候选排序、视频地址校验和连播顺序。Node.js 仅用于开发测试。
-- 退出主程序后运行 `test-local.cmd`，通过本地生成的无声 WAV 测试网页播放器、暂停、进度拖动和试看跳过。测试使用独立配置。
+- 退出主程序后运行 `test-local.cmd`。测试会在临时目录验证快捷方式创建、修复和同名文件保护，再用本地无声 WAV 测试网页播放器、暂停、进度拖动和试看跳过。测试使用独立配置，不改动真实桌面。
