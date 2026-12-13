@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>比利音乐</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f9;color:#172439;font:14px/1.5 "Microsoft YaHei UI",sans-serif}
+main{height:100vh;display:flex;flex-direction:column;padding:16px;gap:12px}
+header,.row,footer{display:flex;align-items:center;gap:7px}.fill{flex:1;min-width:0}b{font-size:17px}small,.sub{color:#617084;font-size:12px}strong{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid #dce1e9;border-radius:9px;padding:7px 11px;background:white;color:#203148;white-space:nowrap}
+button:hover{background:#edf2f9}button:disabled{opacity:.45;cursor:default}.primary{background:#17685a;color:white;border-color:#17685a}.primary:hover{background:#105748}
+#deck{background:#162e34;color:white;border-radius:17px;padding:15px 16px}#deck button{background:#29464c;border:0;color:#fff}#deck button:hover{background:#355a61}#deck #toggle{background:#adebd2;color:#163d35;font-weight:700}#deck .sub{color:#bed8cf}
+input[type=range]{height:15px;accent-color:#6bd6b1;width:100%;margin:6px 0}#volume{max-width:92px}.time{font:12px Consolas;color:#d4e5e5}
+#list{overflow:auto;min-height:80px;flex:1}.song{cursor:pointer;display:flex;align-items:center;gap:9px;padding:10px 8px;border-bottom:1px solid #e3e6ec;border-radius:8px}.song:hover{background:#fff}.song.selected{background:#def1ea}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.n{width:22px;text-align:center;color:#6a7f87;font-size:12px}.tag{font-size:12px;color:#126856}.dim{color:#8a633e}
+#msg{font-size:12px;color:#375663;white-space:pre-wrap;overflow-wrap:anywhere;max-height:55px;overflow:auto}#msg.warn,.warn{color:#ad4728}
+dialog{width:95%;max-height:94%;padding:18px;border:0;border-radius:15px;color:inherit}dialog::backdrop{background:#15233988}dialog header{margin-bottom:10px}textarea,input[type=text]{padding:9px;border-radius:8px;border:1px solid #ccd5df;width:100%;min-width:0}textarea{resize:vertical;height:30vh}
+.choice{display:block;white-space:normal;text-align:left;width:100%;margin:6px 0}.choice small{display:block}.wrap{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#choices{max-height:38vh;overflow:auto}#info{margin:10px 0;word-break:break-word}#hotfields .row{margin:8px 0}#hotfields input{width:58%;text-align:center}
+#empty{padding:18px 6px;text-align:center}.brand{display:flex;align-items:center;justify-content:center;background:#17685a;color:#fff;width:32px;height:32px;border-radius:10px;font-size:20px}
+@media(max-width:395px){main{padding:10px;gap:9px}button{padding:7px 8px;font-size:13px}#deck{padding:12px}#volume{max-width:65px}}
+</style>
+<main>
+<header><span class="brand">♫</span><b class="fill">比利音乐</b><button id="show">B 站窗口</button><button id="settings">快捷键</button><label class="sub"><input id="pin" type="checkbox">置顶</label></header>
+<div class="row" style="gap:5px"><span class="sub fill" id="route">正在检测客户端…</span><button id="login">登录</button><button id="check">重新检测</button></div>
+<section id="deck"><div id="state" class="sub">尚未播放</div><strong id="now">从一份歌单开始</strong>
+<div class="row time"><span id="elapsed">00:00</span><input id="seek" class="fill" aria-label="进度" type="range" min="0" max="1000" value="0" disabled><span id="duration">00:00</span></div>
+<div class="row"><button id="prev" title="上一首" aria-label="上一首">|◀</button><button id="toggle" class="fill">播放</button><button id="next" title="下一首" aria-label="下一首">▶|</button><button id="mute">静音</button><input type="range" min="0" max="100" value="75" id="volume" aria-label="音量"></div></section>
+<header><b class="fill" id="count">歌单</b><button id="import">导入文本</button><button id="pick">选视频</button></header>
+<div id="list"></div>
+<div id="msg" role="status"></div>
+<footer><button id="play" class="primary fill">从选中曲目连播</button><button id="stop">停止</button><button id="forget">解除匹配</button></footer>
+</main>
+<dialog id="importBox"><header><b class="fill">导入歌单</b><button data-close>关闭</button></header><p class="sub">每行一首，歌名和歌手之间用空格、短横线、空格分隔。替换只更新当前列表，保留已确认的匹配。</p>
+<textarea id="raw" placeholder="晴天 - 周杰伦&#10;演员 - 薛之谦"></textarea><input type="file" id="file" accept=".txt,text/plain"><p id="parseMsg" class="warn"></p><div class="wrap"><button id="replace" class="primary">替换列表</button><button id="append">追加到列表</button></div></dialog>
+<dialog id="match"><header><b class="fill" id="which">选择视频</b><button id="cancel">关闭</button></header>
+<p class="sub">优先列出 MV。请在 B 站核对原唱或唱片公司身份、作品和完整时长。只确认无需付费的完整视频，支持单个 BV 的第一集。</p>
+<div class="row"><input type="text" class="fill" id="url" placeholder="粘贴 BV 号或 B 站视频网址"><button id="preview">预览</button></div>
+<div class="wrap"><button id="search">重新搜索</button><button id="openWeb">查看 B 站</button><button id="profile" disabled>发布者主页</button></div>
+<div id="info"></div><div id="choices"></div>
+<div class="wrap"><button class="primary" id="confirm" disabled>确认官方完整版并保存</button><button id="skip">下一首待选</button></div></dialog>
+<dialog id="authBox"><header><b class="fill" id="authTitle">请先登录</b><button data-close>稍后</button></header><p id="authInfo"></p><p class="sub">请自行在 B 站完成登录。比利音乐不读取密码或登录凭据。登录后仍跳过所有含“试看”提示的内容。</p><div class="wrap"><button id="goLogin" class="primary">前往登录</button><button id="checkNow">重新检测</button></div></dialog>
+<dialog id="prefs"><header><b class="fill">全局快捷键</b><button data-close>关闭</button></header><small>点输入框后按新组合键。至少包含 Ctrl、Alt 或 Shift。按退格键清空。当前设置在程序运行时生效。</small><div id="hotfields"></div><p class="warn" id="hotmsg"></p><div class="wrap"><button id="apply" class="primary">保存设置</button><button id="defaults">恢复推荐键位</button></div></dialog>
+<script>/*RULES*/</script><script>/*APP*/</script></html>

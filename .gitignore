@@ -1,0 +1,28 @@
+# Build output and old release archives
+*.exe
+*.dll
+*.pdb
+*.zip
+[Bb]in/
+[Oo]bj/
+
+# Local diagnostic tools, transient output, old builds and test logs
+/diagnostics/
+
+# Personal library, browser profile, and local settings
+library.json
+library.json.bak
+library.json.tmp
+BiliMusicDesk/
+WebView/
+*.WebView2/
+/fixture/
+.env
+.env.*
+
+# Local tool and temporary files
+/.claude/
+/.vs/
+*.log
+*.tmp
+Thumbs.db

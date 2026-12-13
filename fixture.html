@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body data-id="{{ID}}"><h1>本地静音测试 {{ID}}</h1><a class="up-name" href="https://space.bilibili.com/123">测试</a><div id="bilibili-player"><video controls autoplay></video><div>{{PROMPT}}</div></div>
+<script>
+let n=8*8000,a=new Uint8Array(n+44),d=new DataView(a.buffer);
+function put(i,s){for(let j=0;j<s.length;j++)a[i+j]=s.charCodeAt(j);}
+put(0,'RIFF');d.setUint32(4,n+36,true);put(8,'WAVEfmt ');d.setUint32(16,16,true);
+d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);put(36,'data');d.setUint32(40,n,true);a.fill(128,44);
+document.querySelector('video').src=URL.createObjectURL(new Blob([a],{type:'audio/wav'}));
+</script></body>

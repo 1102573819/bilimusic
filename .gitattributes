@@ -1,0 +1,9 @@
+* text=auto
+*.cmd text eol=crlf
+*.cs text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+lib/*.txt -text
+lib/LICENSE.txt -whitespace
