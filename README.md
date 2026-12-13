@@ -2,7 +2,13 @@
 
 比利音乐是一个 Windows 11 桌面歌单工具。把「歌名 - 歌手」文本导入面板，为每首歌选定一支 B 站视频，之后就可以按歌单顺序播放。每首歌只需要匹配一次，歌单和选择记录保存在本机。
 
-**非官方项目，与哔哩哔哩无隶属或合作关系。** 本仓库仅提供源码，不包含音乐、视频、账号数据或预编译程序。
+**非官方项目，与哔哩哔哩无隶属或合作关系。** 项目不包含音乐、视频或账号数据。
+
+## 下载 Windows 版
+
+在 [最新发布页](https://github.com/1102573819/bilimusic/releases/latest) 的 **Assets** 中下载文件名以 `windows-x64.zip` 结尾的运行包。将整个压缩包解压到同一目录，双击 **BiliMusic.exe**，保留旁边的 `DesktopUI.dll` 和 `lib` 文件夹。
+
+适用于 Windows 11 x64，需要 .NET Framework 4.x 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。GitHub 自动生成的 **Source code** 压缩包需要自行编译。
 
 ## 使用前请了解
 
