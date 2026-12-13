@@ -1,5 +1,6 @@
 # Build output and old release archives
 *.exe
+LocalTest.exe.config
 *.dll
 *.pdb
 *.zip

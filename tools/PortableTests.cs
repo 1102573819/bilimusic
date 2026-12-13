@@ -20,6 +20,8 @@ static class PortableTests
         foreach (string file in new[] { "DesktopUI.dll", @"lib\Microsoft.Web.WebView2.Core.dll",
                  @"lib\Microsoft.Web.WebView2.WinForms.dll", @"lib\WebView2Loader.dll" })
             File.WriteAllText(Path.Combine(dir, file), "");
+        Check(Portable.CheckFiles(dir).Contains("BiliMusic.exe.config"), "missing assembly search configuration");
+        File.WriteAllText(Path.Combine(dir, "BiliMusic.exe.config"), "");
         Check(Portable.CheckFiles(dir) == null, "complete package");
         return exe;
     }

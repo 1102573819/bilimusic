@@ -8,9 +8,11 @@
 
 在 [最新发布页](https://github.com/1102573819/bilimusic/releases/latest) 的 **Assets** 中下载文件名以 `windows-x64.zip` 结尾的便携版。无需安装。
 
-1. 把压缩包完整解压到准备长期保留的文件夹，双击 **BiliMusic.exe**。请保留旁边的 `DesktopUI.dll` 和 `lib` 文件夹。
+1. 把压缩包完整解压到准备长期保留的文件夹，双击 **BiliMusic.exe**。请保留同目录的 `BiliMusic.exe.config`、`DesktopUI.dll` 和 `lib` 文件夹。
 2. 初次启动时，选 **创建或更新** 就能从桌面打开程序。选 **暂不创建** 会保留现有桌面布局，之后不再询问。
 3. 移动整个文件夹或换用新版后，从新目录启动程序，点 **设置 → 创建或修复桌面快捷方式**。请勿单独把 EXE 拖到桌面。
+
+**旧版启动报错 `0x80131515`** 时，请下载 v0.1.2 或更新版本，解压到新文件夹后运行一次，更新桌面快捷方式。现有歌单和视频匹配会保留。
 
 适用于 Windows 11 x64，需要 .NET Framework 4.x 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。GitHub 自动生成的 **Source code** 压缩包需要自行编译。
 
@@ -26,7 +28,7 @@
 
 1. 下载并解压本仓库，或用 Git 克隆仓库。
 2. 进入项目目录，双击 `build.cmd` 或在 PowerShell 中运行 `.\build.cmd`。
-3. 构建成功后双击 `BiliMusic.exe`。请保留旁边的 `DesktopUI.dll` 和 `lib` 文件夹。
+3. 构建成功后双击 `BiliMusic.exe`。请保留同目录的 `BiliMusic.exe.config`、`DesktopUI.dll` 和 `lib` 文件夹。
 
 首次构建会从本机 Windows 类型库生成 UI Automation 互操作程序集，并从 [NuGet](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26) 获取指定版本的 WebView2 SDK，核对 SHA-256 后提取运行所需的三个组件。构建脚本见 [build.cmd](build.cmd) 和 [tools](tools)。第三方许可及声明见 [LICENSE.txt](lib/LICENSE.txt) 和 [NOTICE.txt](lib/NOTICE.txt)，仅适用于相应第三方组件。
 

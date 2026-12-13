@@ -21,7 +21,7 @@ internal sealed class Portable
     internal static string CheckFiles(string folder)
     {
         var required = new[] {
-            "DesktopUI.dll", @"lib\Microsoft.Web.WebView2.Core.dll",
+            "BiliMusic.exe.config", "DesktopUI.dll", @"lib\Microsoft.Web.WebView2.Core.dll",
             @"lib\Microsoft.Web.WebView2.WinForms.dll", @"lib\WebView2Loader.dll"
         };
         var missing = required.Where(file => !File.Exists(Path.Combine(folder, file))).ToArray();

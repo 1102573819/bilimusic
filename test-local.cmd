@@ -7,5 +7,7 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 obj\PortableTests.exe
 if errorlevel 1 exit /b 1
+copy /y "BiliMusic.exe.config" "LocalTest.exe.config" >nul
+if errorlevel 1 exit /b 1
 start "" /wait LocalTest.exe
 echo Results: "%LOCALAPPDATA%\BiliMusicDesk\fixture\test.txt"

@@ -22,12 +22,12 @@ static class Start {
             MessageBox.Show(missing,"比利音乐 · 请完整解压",MessageBoxButtons.OK,MessageBoxIcon.Warning);
             return;
         }
-        AppDomain.CurrentDomain.AssemblyResolve+=(o,e)=>{
-            var name=new AssemblyName(e.Name).Name;
-            return name=="Microsoft.Web.WebView2.Core"||name=="Microsoft.Web.WebView2.WinForms"?
-              Assembly.LoadFrom(Path.Combine(Dir,"lib",name+".dll")):null;
-        };
-        using(var mutex=new System.Threading.Mutex(false,@"Local\BiliMusicPanel_1")){
+#if LOCAL_TEST
+        const string instance=@"Local\BiliMusicPanel_LocalTest";
+#else
+        const string instance=@"Local\BiliMusicPanel_1";
+#endif
+        using(var mutex=new System.Threading.Mutex(false,instance)){
             try{if(!mutex.WaitOne(0)){MessageBox.Show("比利音乐已打开，请查看任务栏。");return;}}catch(System.Threading.AbandonedMutexException){}
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
